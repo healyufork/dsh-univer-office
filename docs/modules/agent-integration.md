@@ -4,7 +4,9 @@ DSH 的 Tools Consumer 通过 `ctx.univer` 执行领域操作。Skill Provider �
 
 ## 工具披露
 
-这些工具默认不参与模型请求：Tools Consumer 以 `when` 条件注册全部 14 个工具，只有当本会话成功加载过 `activationSkills` 之一（默认是 `skills/` 下全部 12 个内置技能）或当前请求头已携带其中任一工具的声明时，该步才披露并允许调用。Tools Consumer 监听成功的 `skill` 工具结果，以及用户直接调用技能后提交的 `user/message`（`source.kind: skill-invocation`）事件。用户调用路径通过可选的 `agents` 注入取得会话当前 Agent，并验证其持有的 Session 与事件来源一致；Agent 销毁时清理内存标记，监听器随 fiber 卸载。技能加载的标记从下一步加入声明；恢复或分叉的会话由请求头中的既有声明兜底，PTC 请求头只含 `run_code`，因此 PTC 会话在内存标记丢失后需要重新加载技能。`skills: false` 或 `activationSkills: []` 表示无条件披露，保持全部工具常驻。
+这些工具默认不参与模型请求：Tools Consumer 把全部 14 个工具注册进一个私有 `AgentToolRegistry`，并用 `ctx.tools.include()` 并入 `ctx.tools`；只有本会话成功加载过 `activationSkills` 之一（默认是 `skills/` 下全部 10 个内置技能）、当前请求头已携带其中任一工具声明、或会话历史中已提交过匹配的技能加载事件时，插件才对该 Agent 调用 `set(agent, names)`，该步起才披露并允许调用。Tools Consumer 监听成功的 `skill` 工具结果，以及用户直接调用技能后提交的 `user/message`（`source.kind: skill-invocation`）事件。用户调用路径通过可选的 `agents` 注入取得会话当前 Agent，并验证其持有的 Session 与事件来源一致；Agent 销毁时清理内存标记，监听器随 fiber 卸载。技能加载的标记从下一步加入声明；恢复或分叉的会话同时由请求头声明与按 `Session` 隔离的增量事件缓存兜底（覆盖请求头仅含 `run_code` 的 PTC 会话）。`skills: false` 或 `activationSkills: []` 表示无条件披露，保持全部工具常驻。
+
+披露策略由 `toolDisclosureMode` 决定，取值为 `skill-gate`（默认）与 `always`。`skill-gate` 通过按 Agent 挂载驱动 DSH 原生延迟加载管线：在支持 `toolUpdate` 的路由上，`dsh-agent-loop` 自动写入 `tool-addition`，`dsh-llm` 的 `projectToolUpdates` 将新增工具投影为 `deferLoading: true`，不重写前序工具基线；在不支持 `toolUpdate` 的重度办公部署中，可配置 `always` 无条件常驻全部 14 个工具以消除中途缓存打穿。详见[工具披露策略](tool-disclosure.md)。
 
 ## 执行与审批
 
@@ -16,7 +18,7 @@ DSH 的 Tools Consumer 通过 `ctx.univer` 执行领域操作。Skill Provider �
 
 ## 技能路由
 
-核心工作流、各 Unit 的创作要求、Embed 与跨 Unit 公式指引由[随包技能](../../skills)维护。工具的执行、取消、超时、结构化结果和卡片展示由工具定义维护。
+核心工作流、各 Unit 的创作要求由[随包技能](../../skills)维护；Embed 与跨 Unit 公式改为 `skills/univer/references/` 下的参考文件，由 `univer` 技能索引并按需读取。工具的执行、取消、超时、结构化结果和卡片展示由工具定义维护。
 
 DSH 自带的 `dsh-office` provider 以 `BUNDLED_SKILL_RANK` 注册 `office`、`office-docx`、`office-xlsx` 与 `office-pptx`，并把 Office 任务导向 python-docx、openpyxl 与 python-pptx。Skill Registry 只按名字去重，同一层内 rank 小者胜出，不同名技能会并列进入模型目录。因此 Skill Provider 以 `BUNDLED_SKILL_RANK - 1` 注册这四个同名路由 Skill，正文只把任务导向 `univer` 与对应 Unit Skill；`office-render`、`office-recalculate` 与 `office-export-pdf` 不覆盖。插件卸载后 DSH 原有技能自动恢复。
 

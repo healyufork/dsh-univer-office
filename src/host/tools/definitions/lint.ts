@@ -11,24 +11,24 @@ export function lintTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_lint',
     description:
-      'Analyze Slide text layout for off-page content, escaped containers, and text overlap without producing screenshots.',
+      'Check Slide text layout for off-page content, escaped containers, and overlapping text.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       unitId: {
         type: 'string',
         required: true,
         description: 'Explicit Slide Unit id from univer_status.'
       },
-      worktreeId: { type: 'string', description: 'Optional worktree scope; omit to lint trunk.' },
+      worktreeId: { type: 'string', description: 'Worktree scope; omit for trunk.' },
       pages: {
         type: 'array',
         items: { oneOf: [{ type: 'integer' }, { type: 'string' }] },
-        description: 'Optional 1-based page numbers or page IDs. Omit to lint every page.'
+        description: '1-based page numbers or page IDs; omit for every page.'
       }
     },
     output: operationOutput,

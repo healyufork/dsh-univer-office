@@ -54,6 +54,7 @@ Host 按会话文件策略授权工具操作、状态查询和 Viewer 文档打�
 | --- | --- |
 | 谁授权文件访问、提供会话 API、维护缓存和启动 Gateway？ | [Host 服务](modules/host-service.md) |
 | 模型怎样获得工具，哪些操作需要审批？ | [Agent 工具与技能](modules/agent-integration.md) |
+| 工具如何在本会话内按需披露，延迟加载是否可用？ | [工具延迟披露](modules/tool-disclosure.md) |
 | 浮窗何时打开或关闭？回合卡片和文件树如何选择目标？ | [Client 预览与审阅](modules/client-preview-and-review.md) |
 | 页面如何呈现 Unit、处理焦点并展示两个版本的差异？ | [Viewer](modules/viewer.md) |
 | 谁确认提交、持久化历史、处理 worktree 与比较会话？ | [Gateway](modules/gateway.md) |

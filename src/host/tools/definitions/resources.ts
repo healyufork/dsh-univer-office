@@ -26,7 +26,7 @@ export function resourcesTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_resources',
     description:
-      'Discover, read, export, and cache bundled SVG resources. Use find before read or export; resource handles are stable within the bundled manifest.',
+      'Discover, read, and export bundled SVG resources. Run find before read or export; handles are stable in the bundled manifest.',
     timeoutMs,
     parameters: {
       action: {
@@ -43,16 +43,16 @@ export function resourcesTool(ctx: Context, timeoutMs: number) {
       registries: {
         type: 'array',
         items: { type: 'string' },
-        description: 'Optional registry IDs that constrain find.'
+        description: 'find only: registry IDs to constrain the search.'
       },
-      limit: { type: 'integer', description: 'Optional positive total result limit for find.' },
+      limit: { type: 'integer', description: 'find only: positive total result limit.' },
       handle: { type: 'string', description: 'One resource handle for read.' },
       handles: {
         type: 'array',
         items: { type: 'string' },
         description: 'Resource handles for export.'
       },
-      output: { type: 'string', description: 'Workspace-relative or absolute export directory.' }
+      output: { type: 'string', description: 'Export directory.' }
     },
     output: resourceOutput,
     async execute(args, exec) {

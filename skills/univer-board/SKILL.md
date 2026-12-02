@@ -1,6 +1,6 @@
 ---
 name: univer-board
-description: Create, edit, chart, inspect, and review Univer Board canvas Units through DSH tools and the Lite Interface. Use proactively for Board shapes, text, connectors, routing, images, native charts, diagrams, canvas layout, or any Board Unit task.
+description: Create, edit, chart, and review Univer Board canvas Units. Load for shapes, text, connectors, images, native charts, diagrams, and canvas layout tasks.
 ---
 
 # Univer Board Units

@@ -12,7 +12,7 @@ export function unitTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_unit',
     description:
-      'Create or remove a top-level Sheet, Doc, Slide, Base, or Board Unit inside an explicit draft worktree. Use univer_status to list Units.',
+      'Create or remove a top-level Sheet, Doc, Slide, Base, or Board Unit in a draft worktree.',
     timeoutMs,
     parameters: {
       action: {
@@ -24,7 +24,7 @@ export function unitTool(ctx: Context, timeoutMs: number) {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       worktreeId: { type: 'string', required: true, description: 'Writable draft worktree id.' },
       kind: {

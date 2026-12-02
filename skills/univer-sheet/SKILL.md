@@ -1,11 +1,11 @@
 ---
 name: univer-sheet
-description: Read, write, format, calculate, and verify Univer Sheet Units through DSH tools and the Lite Interface. Use proactively for spreadsheet values, formulas, ranges, tables, charts, images, formatting, validation, filters, pivots, rich text, xlsx/csv/tsv import or export, and any Sheet Unit task.
+description: Read, write, format, calculate, and verify Univer Sheet Units. Load for cell values, formulas, ranges, tables, charts, images, formatting, filters, pivots, and xlsx/csv/tsv tasks.
 ---
 
 # Univer Sheet Units
 
-Load `univer` first. `univer_execute` provides `univerAPI`, `api` (the same object), and `workbook` (the `FWorkbook` selected by `unitId`). Do not redeclare them. Execution is ESM and has no `require`.
+Load `univer` first (skip if you already loaded `office-xlsx`). `univer_execute` provides `univerAPI`, `api` (the same object), and `workbook` (the `FWorkbook` selected by `unitId`). Do not redeclare them. Execution is ESM and has no `require`.
 
 Obtain a worksheet with `workbook.getActiveSheet()` or `workbook.getSheetByName("…")`. Use `getSheetName()`; `FWorksheet` has no `getName()`. Resolve unfamiliar APIs with `univer_api` before writing code.
 

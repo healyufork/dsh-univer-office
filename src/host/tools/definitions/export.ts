@@ -9,18 +9,18 @@ import { toolFileScope } from '../workspace.ts'
 export function exportTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_export',
-    description: 'Export a .univer document or unit to a user-facing file format.',
+    description: 'Export one Unit to a user-facing Office or delimited file.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       output: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute output file path.'
+        description: 'Output file path.'
       },
       unitId: {
         type: 'string',
@@ -37,7 +37,7 @@ export function exportTool(ctx: Context, timeoutMs: number) {
         description:
           'Table ID for CSV/TSV export from a Base Unit. Required when the Base has multiple tables.'
       },
-      worktreeId: { type: 'string', description: 'Optional worktree scope; omit to export trunk.' }
+      worktreeId: { type: 'string', description: 'Worktree scope; omit for trunk.' }
     },
     output: operationOutput,
     async execute(args, exec) {

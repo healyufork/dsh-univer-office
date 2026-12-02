@@ -13,23 +13,18 @@ export function executeTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_execute',
     description:
-      'Execute Univer Facade JavaScript and commit mutations to a draft agent worktree. Use code only for a small snippet and codeFile for multiline or reusable code. Provide exactly one source. Explicitly return readback values; bare expressions and console.log do not populate value. Read-only code creates no revision.',
+      'Run Facade JavaScript against one Unit in a draft worktree. Provide exactly one of code or codeFile. Explicitly return readback values; bare expressions and console.log do not populate value. Read-only code creates no revision.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
-      code: {
-        type: 'string',
-        description:
-          'Inline Facade code; use codeFile for multiline code. Mutually exclusive with codeFile.'
-      },
+      code: { type: 'string', description: 'Inline Facade snippet.' },
       codeFile: {
         type: 'string',
-        description:
-          'Workspace-relative or absolute multiline Facade JavaScript body file. Mutually exclusive with code.'
+        description: 'Facade body file; use for multiline logic.'
       },
       worktreeId: { type: 'string', required: true, description: 'Writable agent worktree id.' },
       unitId: { type: 'string', required: true, description: 'Target unit id.' }

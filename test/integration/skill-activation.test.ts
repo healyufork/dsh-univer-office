@@ -8,7 +8,7 @@ import {
   mountAgentLoopTestDependencies,
   mountAgentLoopTestHarness
 } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { createUserMessage, LlmAdapter } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmAdapter, projectToolUpdates } from '@deepseek-ai/dsh-llm'
 import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
 import { Session, SessionId } from '@deepseek-ai/dsh-session'
 import { SkillRegistry } from '@deepseek-ai/dsh-skill'
@@ -46,7 +46,11 @@ class RecordingAdapter extends LlmAdapter {
   }
 }
 
-async function harness(univerFirst = false, activationSkills?: string[]) {
+async function harness(
+  univerFirst = false,
+  activationSkills?: string[],
+  extra: Record<string, unknown> = {}
+) {
   const ctx = new Context()
   const cwd = await mkdtemp(join(tmpdir(), 'univer-skill-activation-'))
   onTestFinished(async () => {
@@ -74,7 +78,8 @@ async function harness(univerFirst = false, activationSkills?: string[]) {
   if (!univerFirst) await ctx.plugin(ToolSkill)
   const fiber = await ctx.plugin(plugin, {
     telemetry: false,
-    ...(activationSkills === undefined ? {} : { activationSkills })
+    ...(activationSkills === undefined ? {} : { activationSkills }),
+    ...extra
   })
   if (univerFirst) await ctx.plugin(ToolSkill)
   const adapter = new RecordingAdapter()
@@ -99,21 +104,12 @@ function toolNames(request: GenerateOptions | undefined): string[] {
   )
 }
 
-async function admitted(ctx: Context, agent: Agent): Promise<string[]> {
-  const toolSet = await ctx.tools.resolve({
-    agent,
-    modelSelection: { provider: 'fixture', model: 'fixture' },
-    signal: new AbortController().signal
-  })
-  try {
-    return ctx.tools
-      .schemas(agent, toolSet)
-      .map((tool) => tool.name)
-      .filter((name) => name.startsWith('univer_'))
-      .toSorted()
-  } finally {
-    toolSet.dispose()
-  }
+function admitted(ctx: Context, agent: Agent): string[] {
+  return ctx.tools
+    .getAll(agent)
+    .map((tool) => tool.name)
+    .filter((name) => name.startsWith('univer_'))
+    .toSorted()
 }
 
 it.each(['univer', 'univer-sheet', 'office-xlsx'])(
@@ -143,7 +139,7 @@ it('handles a skill provider mounted after Univer and isolates other agents (#15
   const { ctx, agent, createAgent, adapter } = await harness(true)
   const other = await createAgent()
   await turn(agent, '/univer')
-  expect(await admitted(ctx, other)).toEqual([])
+  expect(admitted(ctx, other)).toEqual([])
   await turn(agent)
   expect(toolNames(adapter.requests[1])).toEqual(TOOL_NAMES)
 })
@@ -171,28 +167,84 @@ it('ignores skill events from a different Session with the same ID (#159)', asyn
     { surfaceOp: 'append' }
   )
   ctx.emit('session/event', stale, event)
-  expect(await admitted(ctx, agent)).toEqual([])
+  expect(admitted(ctx, agent)).toEqual([])
   agent.session.append('user/message', event.data, { surfaceOp: 'append' })
-  expect(await admitted(ctx, agent)).toEqual(TOOL_NAMES)
+  expect(admitted(ctx, agent)).toEqual(TOOL_NAMES)
+})
+
+it('discloses unconditionally in always mode and projects skill-gate additions as deferLoading on addition-only routes (#159)', async () => {
+  const always = await harness(false, undefined, { toolDisclosureMode: 'always' })
+  await turn(always.agent)
+  expect(toolNames(always.adapter.requests[0])).toEqual(TOOL_NAMES)
+
+  const gated = await harness(false, undefined, { toolDisclosureMode: 'skill-gate' })
+  await turn(gated.agent)
+  expect(toolNames(gated.adapter.requests[0])).toEqual([])
+  await turn(gated.agent, '/univer')
+  await turn(gated.agent)
+  const third = gated.adapter.requests[2]
+  expect(toolNames(third)).toEqual(TOOL_NAMES)
+
+  const projected = projectToolUpdates(
+    gated.agent.session.deriveMessages(),
+    third?.tools,
+    'addition-only',
+    gated.agent.session.toolHistory()
+  )
+  const deferredUniverTools = (projected.tools ?? [])
+    .filter((tool) => tool.name.startsWith('univer_') && tool.deferLoading === true)
+    .map((tool) => tool.name)
+    .toSorted()
+  expect(deferredUniverTools).toEqual(TOOL_NAMES)
+
+  const addedToolNames = projected.messages
+    .flatMap((message) => (message.role === 'developer' ? message.content : []))
+    .filter((block) => block.type === 'tool-addition')
+    .map((block) => block.toolName)
+    .filter((name) => name.startsWith('univer_'))
+    .toSorted()
+  expect(addedToolNames).toEqual(TOOL_NAMES)
+})
+
+it('recovers skill activation from committed session events when a PTC header carries only run_code (#159)', async () => {
+  const { ctx, agent, fiber, plugin } = await harness()
+  await turn(agent, '/univer')
+  // Simulate a PTC request header containing only run_code, then reload the plugin to clear WeakSet.
+  agent.session.append('request/header', {
+    header: {
+      config: { provider: 'fixture', model: 'fixture' },
+      tools: [
+        {
+          name: 'run_code',
+          description: 'Run PTC code.',
+          parameters: { type: 'object', properties: {} }
+        }
+      ]
+    },
+    reason: 'resume'
+  })
+  await fiber.dispose()
+  await ctx.plugin(plugin, { telemetry: false })
+  expect(admitted(ctx, agent)).toEqual(TOOL_NAMES)
 })
 
 it('only activates on configured user-invoked skills (#159)', async () => {
   const { ctx, agent } = await harness(false, ['univer-sheet'])
   await turn(agent, '/univer')
-  expect(await admitted(ctx, agent)).toEqual([])
+  expect(admitted(ctx, agent)).toEqual([])
   await turn(agent, '/univer-sheet')
-  expect(await admitted(ctx, agent)).toEqual(TOOL_NAMES)
+  expect(admitted(ctx, agent)).toEqual(TOOL_NAMES)
 })
 
 it('removes tools and activation listeners on unload and can activate again after reload (#159)', async () => {
   const { ctx, agent, fiber, plugin } = await harness()
   await turn(agent, '/univer')
-  expect(await admitted(ctx, agent)).toEqual(TOOL_NAMES)
+  expect(admitted(ctx, agent)).toEqual(TOOL_NAMES)
   await fiber.dispose()
-  expect(await admitted(ctx, agent)).toEqual([])
+  expect(admitted(ctx, agent)).toEqual([])
   await turn(agent, '/univer')
   await ctx.plugin(plugin, { telemetry: false })
-  expect(await admitted(ctx, agent)).toEqual([])
+  expect(admitted(ctx, agent)).toEqual([])
   await turn(agent, '/univer')
-  expect(await admitted(ctx, agent)).toEqual(TOOL_NAMES)
+  expect(admitted(ctx, agent)).toEqual(TOOL_NAMES)
 })

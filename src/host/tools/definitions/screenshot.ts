@@ -51,43 +51,43 @@ export function screenshotTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_screenshot',
     description:
-      'Render one explicit Sheet, Doc, Slide, Base, or Board Unit to PNG files and return the images for visual verification.',
+      'Render one Unit to PNG files and return the images for visual inspection. Requires an image-capable model route.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       unitId: {
         type: 'string',
         required: true,
-        description: 'Explicit Unit id from univer_status.'
+        description: 'Unit id.'
       },
       worktreeId: {
         type: 'string',
-        description: 'Optional worktree scope; omit to capture trunk.'
+        description: 'Worktree scope; omit for trunk.'
       },
       output: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute output directory for PNG files.'
+        description: 'PNG output directory.'
       },
       sheetName: { type: 'string', description: 'Sheet name used with range.' },
       range: { type: 'string', description: 'Sheet A1 range such as B2:H40.' },
       pages: {
         type: 'array',
         items: { oneOf: [{ type: 'integer' }, { type: 'string' }] },
-        description: 'Doc numeric pages or Slide page numbers/IDs. Omit to capture every page.'
+        description: 'Doc pages or Slide pages; all by default.'
       },
-      contactSheet: { type: 'boolean', description: 'Also create one Slide contact sheet.' },
+      contactSheet: { type: 'boolean', description: 'Also build a Slide contact sheet.' },
       tileColumns: {
         type: 'integer',
-        description: 'Contact-sheet grid columns; requires contactSheet and tileRows.'
+        description: 'Contact-sheet columns (with contactSheet and tileRows).'
       },
       tileRows: {
         type: 'integer',
-        description: 'Contact-sheet grid rows; requires contactSheet and tileColumns.'
+        description: 'Contact-sheet rows (with contactSheet and tileColumns).'
       },
       region: {
         type: 'object',
@@ -98,18 +98,18 @@ export function screenshotTool(ctx: Context, timeoutMs: number) {
           width: { type: 'number', required: true },
           height: { type: 'number', required: true }
         },
-        description: 'Optional Board region to capture.'
+        description: 'Board capture region.'
       },
       elementIds: {
         type: 'array',
         items: { type: 'string' },
-        description: 'Optional Board element IDs to capture.'
+        description: 'Board element IDs.'
       },
       padding: {
         type: 'number',
-        description: 'Board content padding; requires region or elementIds.'
+        description: 'Board padding (with region or elementIds).'
       },
-      scale: { type: 'number', description: 'Render scale from 0.1 to 4 for any Unit.' }
+      scale: { type: 'number', description: 'Render scale 0.1-4.' }
     },
     output: {
       schema: {

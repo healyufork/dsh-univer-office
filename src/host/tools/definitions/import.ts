@@ -11,27 +11,25 @@ import { toolFileScope } from '../workspace.ts'
 export function importTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_import',
-    description:
-      'Import an xlsx, csv, tsv, docx, or pptx file as a new Unit inside an explicit draft worktree.',
+    description: 'Import xlsx, csv, tsv, docx, or pptx as a new Unit in a draft worktree.',
     timeoutMs,
     parameters: {
       source: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute Office source path.'
+        description: 'Office source path.'
       },
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute target .univer path.'
+        description: 'Target .univer path.'
       },
       worktreeId: { type: 'string', required: true, description: 'Writable draft worktree id.' },
       name: { type: 'string', required: true, description: 'Name for the imported Unit.' },
       docType: {
         type: 'string',
         enum: ['traditional', 'modern'],
-        description:
-          'Doc import mode, .docx only. traditional (default) keeps the source page setup — page size, orientation, margins, and headers/footers survive export. modern converts to a pageless document and rewrites page geometry to a fixed layout, so the source page setup cannot be recovered.'
+        description: 'DOCX only: traditional (default, preserves page setup) or modern (pageless).'
       }
     },
     output: operationOutput,

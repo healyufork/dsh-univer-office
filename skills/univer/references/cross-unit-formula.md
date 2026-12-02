@@ -1,11 +1,6 @@
----
-name: univer-cross-unit-formula
-description: Author, calculate, update, inspect, and verify cross-Unit formulas through DSH tools and the Lite Interface. Use proactively when a Sheet cell or formula-driven Shape in a Sheet, Doc, Slide, or Board reads a Sheet range or Base table column from another Unit in the same .univer file.
----
-
 # Cross-Unit formulas
 
-Load `univer`, the Host Unit skill, and the Sheet or Base Source Unit skill first. This Skill owns the external Source binding, formula, calculation, and cross-Unit verification; the Host skill owns coordinates, content, and visual behavior.
+Read this after loading `univer`, the Host Unit skill, and the Sheet or Base Source Unit skill. This reference owns the external Source binding, formula, calculation, and cross-Unit verification; the Host skill owns coordinates, content, and visual behavior.
 
 Cross-Unit formulas support two consumers:
 

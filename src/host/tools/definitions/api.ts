@@ -8,30 +8,28 @@ export function apiTool(ctx: Context) {
   return defineTool({
     name: 'univer_api',
     description:
-      'Look up the bundled, version-matched Univer Facade API. Use find when no relevant class or API label is known. Use show for a known class, type, or exact Class.member API label; to inspect APIs on a known class, show the class itself. Find is case-insensitive. Each query runs independently and returns its own matches: queries are never combined as AND, and find does not interpret intent.',
+      'Look up the installed Univer Facade API. Use find when no relevant class or API label is known; to inspect APIs on a known class, show the class itself. Each query runs independently, and find does not interpret intent.',
     parameters: {
       action: {
         type: 'string',
         required: true,
         enum: ['find', 'show'],
-        description:
-          'find discovers unknown class or API labels; show documents a known class, type, or exact Class.member label. Show a known class to inspect its APIs.'
+        description: 'find discovers labels; show names an exact Class.member.'
       },
       queries: {
         type: 'array',
         required: true,
         items: { type: 'string' },
-        description:
-          'For find, API-name keywords or identifier fragments such as conditionalFormat. For show, known class, type, or exact Class.member labels such as FRange or FRange.setValue. Find queries are case-insensitive and independent, not AND terms.'
+        description: 'find: name keywords; show: exact labels.'
       },
       unit: {
         type: 'string',
         enum: ['sheet', 'doc', 'slide', 'base', 'board'],
-        description: 'Optional find-only Unit filter; shared APIs remain included.'
+        description: 'find only: limit to one Unit type.'
       },
       limit: {
         type: 'integer',
-        description: 'Find-only maximum matches per query. Prefer 10 or fewer.'
+        description: 'find only: matches per query, 10 or fewer.'
       }
     },
     output: apiOutput,

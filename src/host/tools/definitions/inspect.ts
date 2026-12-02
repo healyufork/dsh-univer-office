@@ -11,13 +11,13 @@ export function inspectTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_inspect',
     description:
-      'Inspect structured Univer content. Sheet accepts an optional range; Base and Board default to selector-free overviews; elementIds reads one or more Board elements by exact id.',
+      'Inspect structured Unit content. Base and Board default to selector-free overviews; elementIds reads one or more Board elements by exact id.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       elementIds: {
         type: 'array',
@@ -29,8 +29,8 @@ export function inspectTool(ctx: Context, timeoutMs: number) {
         required: true,
         description: 'Explicit target Unit id from univer_status.'
       },
-      range: { type: 'string', description: 'Optional unit range such as Sheet1!A1:D20.' },
-      worktreeId: { type: 'string', description: 'Optional worktree scope; omit to inspect trunk.' }
+      range: { type: 'string', description: 'Range such as Sheet1!A1:D20.' },
+      worktreeId: { type: 'string', description: 'Worktree scope; omit for trunk.' }
     },
     output: operationOutput,
     async execute(args, exec) {

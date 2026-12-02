@@ -14,9 +14,7 @@ const BUNDLED = [
   'univer',
   'univer-base',
   'univer-board',
-  'univer-cross-unit-formula',
   'univer-doc',
-  'univer-embed',
   'univer-sheet',
   'univer-slide'
 ]
@@ -38,7 +36,7 @@ describe('bundled skills', () => {
     skills = ctx.skills
   })
 
-  it('lists the twelve lazy bundled skills with frontmatter descriptions', async () => {
+  it('lists the ten lazy bundled skills with frontmatter descriptions', async () => {
     const listed = await skills.list()
     expect(listed.map((entry: any) => entry.name)).toEqual(BUNDLED)
     for (const entry of listed) {
@@ -156,15 +154,12 @@ describe('bundled skills', () => {
     }
   ])('uses the current Chart Facade contract in $name', async (contract) => {
     const unit = await skill(contract.name)
-    for (const api of contract.stale) expect(unit.content).not.toContain(api)
-    // The Board skill keeps its chart guide in linked reference files.
-    const content =
-      contract.name === 'univer-board'
-        ? [
-            unit.content,
-            ...(await readLinkedReferences(unit.resourceBase.path, unit.content)).values()
-          ].join('\n')
-        : unit.content
+    // Chart guidance lives in the skill body or in its linked reference files.
+    const content = [
+      unit.content,
+      ...(await readLinkedReferences(unit.resourceBase.path, unit.content)).values()
+    ].join('\n')
+    for (const api of contract.stale) expect(content).not.toContain(api)
     for (const text of [
       contract.owner,
       contract.insert,
@@ -176,9 +171,21 @@ describe('bundled skills', () => {
     }
   })
 
-  it.each(['univer-embed', 'univer-cross-unit-formula'])('loads topic skill %s', async (name) => {
-    expect((await skill(name)).content).toContain('univer_execute')
-  })
+  it.each(['univer', 'univer-board', 'univer-doc', 'univer-slide'])(
+    'indexes every reference file from %s without orphans',
+    async (name) => {
+      const target = await skill(name)
+      expect(target.resourceBase?.kind).toBe('directory')
+      const linked = await readLinkedReferences(target.resourceBase.path, target.content)
+      const files = (await readdir(join(target.resourceBase.path, 'references'))).map(
+        (entry) => `references/${entry}`
+      )
+      expect([...linked.keys()].toSorted()).toEqual(files.toSorted())
+      if (name === 'univer') {
+        for (const content of linked.values()) expect(content).toContain('univer_execute')
+      }
+    }
+  )
 
   it.each([
     { name: 'office-docx', unit: 'univer-doc', writer: 'python-docx' },

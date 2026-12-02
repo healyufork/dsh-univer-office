@@ -107,7 +107,7 @@ Every content type supports isolated draft editing, side-by-side semantic compar
 
 ### 1. Install the plugin
 
-Supported DSH versions follow the peer dependency ranges in [package.json](package.json), starting at `0.2.0-rc.1`.
+Supported DSH versions follow the peer dependency ranges in [package.json](package.json); the current release targets the `0.2.3-alpha` line.
 
 If DSH is running, first press **Ctrl+C** in the terminal that started it. You can run the installation command while DSH is running, but the current DSH process will not load the new plugin automatically.
 
@@ -190,7 +190,7 @@ Local paths are relative to the session working directory or absolute. With DSH'
 - Screenshots, PDF printing, Slide layout checks, and SVG text measurement need a local Chromium-family browser. Chrome/Chromium and Microsoft Edge are detected automatically; set the `browserExecutablePath` option or the `UNIVER_RENDER_BROWSER` environment variable to point at a specific executable (for example Edge on Windows).
 - Slide master pages, layout pages, and speaker notes are outside the current editing scope.
 - Board mind maps, tables, ink, advanced editing, and file export are not yet supported.
-- While bundled task guidance is enabled, the plugin replaces DSH's built-in `office`, `office-docx`, `office-xlsx`, and `office-pptx` skills so Word, Excel, and PowerPoint tasks go through Univer instead of python-docx, openpyxl, or python-pptx. DSH's LibreOffice Kit skills (`office-render`, `office-recalculate`, and `office-export-pdf`) stay available. Set `skills: false` to keep DSH's originals. Loading any one of them discloses the `univer_*` tools from the next step; set `activationSkills: []` to disclose them unconditionally instead.
+- While bundled task guidance is enabled, the plugin replaces DSH's built-in `office`, `office-docx`, `office-xlsx`, and `office-pptx` skills so Word, Excel, and PowerPoint tasks go through Univer instead of python-docx, openpyxl, or python-pptx. DSH's LibreOffice Kit skills (`office-render`, `office-recalculate`, and `office-export-pdf`) stay available. Set `skills: false` to keep DSH's originals. Loading any one of them discloses the `univer_*` tools from the next step; set `activationSkills: []` to disclose them unconditionally instead, or `toolDisclosureMode` to change how inactive steps withhold them. Embed and cross-Unit formula guidance ship as reference files of the `univer` skill instead of separate skills, so a task loads them only when it needs them.
 
 ## Configuration
 
@@ -217,6 +217,7 @@ The defaults are designed for local use: the service starts at port `9080`. If t
 | `tools` | `true` | Enable agent editing capabilities |
 | `skills` | `true` | Enable bundled task guidance |
 | `activationSkills` | every bundled skill | Skills whose successful loading discloses all `univer_*` tools from the following step. An empty list discloses them unconditionally, which is also what `skills: false` implies |
+| `toolDisclosureMode` | `skill-gate` | How inactive steps withhold the tools: `skill-gate` attaches them per Agent through a private tool registry, so an inactive Agent's steps declare none of them (projected by `toolUpdate`-capable routes as `deferLoading` + `tool-addition`), while `always` declares all 14 tools on every request (recommended for Office-heavy deployments on routes without `toolUpdate`) |
 | `telemetry` | `true` | Send anonymous product telemetry |
 
 The Viewer, its HTTP API, and its WebSocket collaboration traffic are served by the plugin on the DSH WebServer origin itself (`/univer-viewer/...` and `/uf/...`), so remote deployments work through whatever entry already fronts DSH — no extra reverse-proxy configuration. Every browser request passes DSH browser authentication via the `connection` service. Viewer document opens and `/univer-api` requests also check the named session’s file permissions; subsequent `/uf` API and WebSocket requests do not require a plugin session cookie or repeat the session policy check. Authenticated browsers can address any `.univer` file accessible to the Host process, including in remote deployments. In DSH Desktop, the Viewer obtains the current Host loopback address through an authenticated runtime endpoint for WebSocket connections; HTTP requests continue through the desktop shell. The Gateway itself stays on loopback and is never exposed. (The former `viewerBaseUrl` option was removed by this change and is ignored.)

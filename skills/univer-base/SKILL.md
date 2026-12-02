@@ -1,6 +1,6 @@
 ---
 name: univer-base
-description: Create, edit, calculate, inspect, export, and review Univer Base database Units through DSH tools and the Lite Interface. Use proactively for Base tables, fields, records, views, Formula fields, structured references, Sheet-backed external references, Base import/export, or any Base Unit task.
+description: Create, edit, calculate, and review Univer Base database Units. Load for Base tables, fields, records, views, formula fields, structured references, and Base import/export.
 ---
 
 # Univer Base Units
@@ -96,7 +96,7 @@ table.addField("Current Total", univerAPI.Enum.BaseFieldType.Formula, {
 });
 ```
 
-The formula qualifier and binding qualifier must match exactly. For broader cross-Unit formula work, load `univer-cross-unit-formula` as well.
+The formula qualifier and binding qualifier must match exactly. For broader cross-Unit formula work, read the `univer` skill's `references/cross-unit-formula.md` as well.
 
 ## Verification
 

@@ -4,10 +4,11 @@ import { createHash } from 'node:crypto'
 import { readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import { ToolCallId } from '@deepseek-ai/dsh-llm/brand'
+import { ToolCallId } from '@deepseek-ai/dsh-llm'
+import SessionProjection from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import puppeteer, { launch } from 'puppeteer-core'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { renderBrowserPath } from '../support/browser.ts'
@@ -67,7 +68,9 @@ describe('rendering through the bundled render machine', () => {
     let pageUrl: string | undefined
     let chrome: ChildProcess | null = null
     let cleaner: ChildProcess | undefined
-    const launched = vi.spyOn(puppeteer, 'launch').mockImplementationOnce(async (options) => {
+    // The adapter may legitimately launch twice when it falls back to the pipe transport,
+    // so capture whichever launch succeeds rather than only the first attempt.
+    const launched = vi.spyOn(puppeteer, 'launch').mockImplementation(async (options) => {
       const browser = await launch(options)
       profile = options?.userDataDir
       chrome = browser.process()
@@ -161,9 +164,10 @@ describe('rendering through the bundled render machine', () => {
     const refs: any[] = []
     const context = new Context()
     try {
+      await context.plugin(SessionProjection)
       await context.plugin(SystemPrompt)
       await context.plugin(ToolRuntime)
-      await context.plugin(NativeToolExecutor)
+      await context.plugin(NativeToolRegistry)
       context.provide('attachments', {
         imageLimits: {
           mediaTypes: ['image/png'],

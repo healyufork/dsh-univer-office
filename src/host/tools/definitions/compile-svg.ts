@@ -9,19 +9,18 @@ import { toolFileScope } from '../workspace.ts'
 export function compileSvgTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_compile_svg',
-    description:
-      'Compile an SVG with real font metrics and apply it to one explicit Slide page in a draft worktree.',
+    description: 'Compile an SVG with real font metrics onto one Slide page in a draft worktree.',
     timeoutMs,
     parameters: {
       source: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute SVG source path.'
+        description: 'SVG source path.'
       },
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute target .univer path.'
+        description: 'Target .univer path.'
       },
       worktreeId: { type: 'string', required: true, description: 'Writable draft worktree id.' },
       unitId: {

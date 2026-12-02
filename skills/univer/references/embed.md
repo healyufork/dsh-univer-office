@@ -1,11 +1,6 @@
----
-name: univer-embed
-description: Embed one Univer Unit inside another through DSH tools and the Lite Interface. Use proactively when a Sheet, Doc, Slide, Base, Board, dashboard, report, presentation, database, or canvas should display or interact with content from another Unit in the same .univer file.
----
-
 # Embed Units
 
-Load `univer` plus the host and child Unit skills first. Keep both Units in the same `.univer` file and same draft worktree, and address each by exact `unitId`.
+Read this after loading `univer` and the host and child Unit skills. Keep both Units in the same `.univer` file and same draft worktree, and address each by exact `unitId`.
 
 The Viewer supports one Embed level only. A host may contain multiple sibling Embeds, but do not embed a Unit that itself contains an Embed. Keep those Units as siblings or link them instead.
 

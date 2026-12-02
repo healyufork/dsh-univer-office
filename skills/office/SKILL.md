@@ -1,15 +1,15 @@
 ---
 name: office
-description: Create, edit, inspect, or convert Office documents, spreadsheets, and presentations through Univer and the structured univer_* tools. Load to choose the relevant workflow.
+description: Route Office document, spreadsheet, and presentation work to Univer and the structured univer_* tools. Load to choose the matching Univer workflow.
 ---
 
 # Office task routing
 
-This deployment handles Office content through Univer. Call the `skill` tool with `univer` first, then with the matching Unit skill, before creating, reading, or editing Office files:
+This deployment handles Office content through Univer. Load the matching Unit workflow directly — each one already covers the shared Univer prerequisites, so one skill call is enough:
 
-- Word (`.docx`): `univer-doc`.
-- Excel (`.xlsx`, `.csv`, `.tsv`): `univer-sheet`.
-- PowerPoint (`.pptx`): `univer-slide`.
+- Word (`.docx`): `office-docx`.
+- Excel (`.xlsx`, `.csv`, `.tsv`): `office-xlsx`.
+- PowerPoint (`.pptx`): `office-pptx`.
 
 Do not use python-docx, openpyxl, python-pptx, `load_workspace_dependencies`, ZIP or XML manipulation, or another writer for Office content.
 

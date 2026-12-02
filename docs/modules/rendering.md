@@ -15,6 +15,8 @@ Provider 授权目标文件和输出路径，通过 [Unit 内容模块](unit-con
 
 Host 构建将渲染 SDK 的 Puppeteer 启动入口接到[浏览器适配器](../../src/host/provider/render-browser.ts)。每次启动使用独立的临时配置目录。Puppeteer 负责关闭浏览器，随后 Host 用独立子进程删除该目录。如果删除失败或超过 8 秒，Host 记录警告；超时的清理进程退出后，SDK 继续关闭页面服务并返回原有的渲染结果或错误。
 
+Puppeteer 默认经 WebSocket 连接 Chrome，该连接由 `ws` 提供。若宿主进程把 `ws` 的 `browser` 导出条件解析进模块（该条件只有一个会抛错的桩），WebSocket 启动必然失败，而 `univer_screenshot` 与 `univer_print_pdf` 会整体不可用。适配器在启动失败且[传输判定](../../src/host/provider/render-transport.ts)确认属于该故障时，改用 Puppeteer 的标准输入输出管道传输重试：管道不加载 `ws`，其余生命周期行为不变。重试前的临时配置目录会被删除并重新创建，启动参数里的 `--remote-debugging-*` 会被去掉（Puppeteer 自行添加管道标志，同时请求端口会直接报错）；重试仍失败时，原始传输故障作为 `cause` 保留在抛出的错误上。成功的降级记录一条 `UNIVER_RENDER_WEBSOCKET_FALLBACK` 警告以便诊断。非 WebSocket 故障（可执行文件缺失、启动超时）不触发重试。
+
 ## 附件与验证
 
-截图工具检查模型的图片输入能力、DSH attachment 服务和输出限制。读取 PNG 前再次校验实际输出路径，结构化结果保留文件与图片元数据。只有确实检查了图片才可报告视觉验证；结构回读与 Slide 布局检查各自验证数据和布局。端到端行为见[渲染集成测试](../../test/integration/render.test.ts)。
+截图工具检查模型的图片输入能力、DSH attachment 服务和输出限制。读取 PNG 前再次校验实际输出路径，结构化结果保留文件与图片元数据。只有确实检查了图片才可报告视觉验证；结构回读与 Slide 布局检查各自验证数据和布局。端到端行为见[渲染集成测试](../../test/integration/render.test.ts)；管道降级的重试与放弃判定见[适配器单元测试](../../test/unit/host/render-browser-fallback.test.ts)。

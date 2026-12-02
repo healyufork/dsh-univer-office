@@ -5,10 +5,11 @@ import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:f
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import { ToolCallId } from '@deepseek-ai/dsh-llm/brand'
+import { ToolCallId } from '@deepseek-ai/dsh-llm'
+import SessionProjection from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime, { defineTool } from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { closeServer, listen, listenOrAcceptOccupied } from '../support/net.ts'
 import { importHostBundle, repoPath } from '../support/paths.ts'
@@ -28,7 +29,8 @@ describe('resolved configuration', () => {
       screenshotMaxPixels: 16_777_216,
       printPdfOperationTimeoutMs: 120_000,
       unitContentRuntimeMaxEntries: 50,
-      unitContentRuntimeIdleTtlMs: 300_000
+      unitContentRuntimeIdleTtlMs: 300_000,
+      toolDisclosureMode: 'skill-gate'
     })
     expect(config.resourceCacheRoot.endsWith(join('cache', 'dsh-univer-office', 'resources'))).toBe(
       true
@@ -212,9 +214,10 @@ describe('browser routes and tools', () => {
     ownsGatewayBlocker = await listenOrAcceptOccupied(gatewayBlocker, 65_535)
 
     toolContext = new Context()
+    await toolContext.plugin(SessionProjection)
     await toolContext.plugin(SystemPrompt)
     await toolContext.plugin(ToolRuntime)
-    await toolContext.plugin(NativeToolExecutor)
+    await toolContext.plugin(NativeToolRegistry)
     toolContext.provide('attachments', {
       imageLimits: {
         mediaTypes: ['image/png'],
@@ -455,18 +458,7 @@ describe('skill activation (#159)', () => {
   let context: Context
   let agent: any
 
-  const admitted = async (): Promise<string[]> => {
-    const set = await context.tools.resolve({
-      agent,
-      modelSelection: { provider: 'host', model: 'vision' },
-      signal: new AbortController().signal
-    })
-    try {
-      return [...set.view(agent).keys()]
-    } finally {
-      set.dispose()
-    }
-  }
+  const admitted = (): string[] => context.tools.getAll(agent).map((tool) => tool.name)
 
   const loadSkill = async (name: string) => {
     const batch = await context.tools.execute({
@@ -486,9 +478,10 @@ describe('skill activation (#159)', () => {
 
   beforeAll(async () => {
     context = new Context()
+    await context.plugin(SessionProjection)
     await context.plugin(SystemPrompt)
     await context.plugin(ToolRuntime)
-    await context.plugin(NativeToolExecutor)
+    await context.plugin(NativeToolRegistry)
     context.provide('attachments', {
       imageLimits: {
         mediaTypes: ['image/png'],
@@ -541,15 +534,19 @@ describe('skill activation (#159)', () => {
   })
 
   it('admits every univer_* tool only after a listed skill loads', async () => {
-    expect(await admitted()).toContain('skill')
-    expect(await admitted()).not.toContain('univer_inspect')
+    expect(admitted()).toContain('skill')
+    expect(admitted()).not.toContain('univer_inspect')
 
     // A skill outside the configured list leaves the tools withheld.
     await loadSkill('dsh-doc')
-    expect(await admitted()).not.toContain('univer_inspect')
+    expect(admitted()).not.toContain('univer_inspect')
 
     await loadSkill('univer')
-    expect((await admitted()).filter((name) => name.startsWith('univer_')).sort()).toEqual([
+    expect(
+      admitted()
+        .filter((name) => name.startsWith('univer_'))
+        .sort()
+    ).toEqual([
       'univer_api',
       'univer_compile_svg',
       'univer_execute',

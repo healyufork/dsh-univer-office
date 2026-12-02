@@ -6,6 +6,16 @@ import { resolveDshHome } from './dsh-home.ts'
 
 const DEFAULT_UNIT_CONTENT_RUNTIME_MAX_ENTRIES = 50
 
+/**
+ * How an inactive step withholds the `univer_*` tools.
+ *
+ * `skill-gate` (default) registers every tool in a private Agent tool registry, so an inactive
+ * Agent's steps declare none of them; on DSH routes that support `toolUpdate`, the host projects
+ * newly admitted tools as `deferLoading` + `tool-addition` without rewriting the cached tool
+ * prefix. `always` declares and admits every tool on every request.
+ */
+export type ToolDisclosureMode = 'skill-gate' | 'always'
+
 /** Configuration shared by the Univer service provider and its consumers. */
 export interface Config<Preference extends boolean | Volatile<boolean> = boolean> {
   /** Live browser preference; DSH owns its resolved value. */
@@ -67,6 +77,13 @@ export interface Config<Preference extends boolean | Volatile<boolean> = boolean
    * bundled skill can load then.
    */
   activationSkills?: string[]
+  /**
+   * How an inactive step withholds the `univer_*` tools.
+   * `skill-gate` (default) attaches them per Agent, letting `toolUpdate`-capable routes keep the
+   * cached prefix through host-projected `deferLoading` + `tool-addition`. `always` declares and
+   * admits every tool on every request.
+   */
+  toolDisclosureMode?: ToolDisclosureMode
   /** Send anonymous product telemetry; `DO_NOT_TRACK` also turns it off. */
   telemetry?: boolean
 }
@@ -95,6 +112,7 @@ export interface ResolvedConfig {
   readonly tools: boolean
   readonly skills: boolean
   readonly activationSkills: readonly string[]
+  readonly toolDisclosureMode: ToolDisclosureMode
   readonly telemetry: boolean
 }
 
@@ -111,9 +129,7 @@ export const DEFAULT_ACTIVATION_SKILLS: readonly string[] = [
   'univer',
   'univer-base',
   'univer-board',
-  'univer-cross-unit-formula',
   'univer-doc',
-  'univer-embed',
   'univer-sheet',
   'univer-slide'
 ]
@@ -149,6 +165,7 @@ export const Config: z<Config, Config<Volatile<boolean>>> = z.object({
   activationSkills: z
     .array(z.string().pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/))
     .default([...DEFAULT_ACTIVATION_SKILLS]),
+  toolDisclosureMode: z.union(['skill-gate', 'always'] as const).default('skill-gate' as const),
   telemetry: z.boolean().default(true)
 })
 
@@ -179,6 +196,7 @@ export function resolveConfig(config: Config<boolean | Volatile<boolean>> = {}):
     tools: config.tools ?? true,
     skills: config.skills ?? true,
     activationSkills: resolveActivationSkills(config.activationSkills),
+    toolDisclosureMode: config.toolDisclosureMode ?? 'skill-gate',
     telemetry: config.telemetry ?? true
   }
   if (

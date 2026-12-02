@@ -12,7 +12,7 @@ export function worktreeTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_worktree',
     description:
-      'Create or transition an isolated Univer worktree. Actions: create, ready, reopen, merge, or discard. Merge and discard require user approval.',
+      'Create or transition an isolated worktree: create, ready, reopen, merge, or discard. Merge and discard need user approval.',
     timeoutMs,
     parameters: {
       action: {
@@ -24,10 +24,10 @@ export function worktreeTool(ctx: Context, timeoutMs: number) {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       worktreeId: { type: 'string', description: 'Required for every action except create.' },
-      name: { type: 'string', description: 'Optional human-readable name for create.' }
+      name: { type: 'string', description: 'Human-readable name for create.' }
     },
     output: operationOutput,
     async execute(args, exec) {

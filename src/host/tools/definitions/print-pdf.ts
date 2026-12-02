@@ -10,18 +10,18 @@ export function printPdfTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_print_pdf',
     description:
-      'Print one explicit Sheet, Doc, Slide, or Board Unit from trunk or a worktree to a session-writable PDF path. Base Units are not printable.',
+      'Print one Sheet, Doc, Slide, or Board Unit to a writable PDF path. Base Units are not printable.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       output: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .pdf output file path.'
+        description: '.pdf output path.'
       },
       unitId: {
         type: 'string',
@@ -30,7 +30,7 @@ export function printPdfTool(ctx: Context, timeoutMs: number) {
       },
       worktreeId: {
         type: 'string',
-        description: 'Optional worktree scope; omit to print trunk.'
+        description: 'Worktree scope; omit for trunk.'
       }
     },
     output: operationOutput,

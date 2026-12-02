@@ -8,14 +8,13 @@ import { toolFileScope } from '../workspace.ts'
 export function newTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_new',
-    description:
-      'Create a new empty .univer file at a session-writable path. This never overwrites an existing file and does not create an implicit Unit.',
+    description: 'Create an empty .univer file. Never overwrites; creates no implicit Unit.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute output path ending in .univer.'
+        description: 'New .univer path.'
       }
     },
     output: operationOutput,

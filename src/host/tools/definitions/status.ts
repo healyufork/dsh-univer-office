@@ -10,19 +10,19 @@ export function statusTool(ctx: Context, timeoutMs: number) {
   return defineTool({
     name: 'univer_status',
     description:
-      'List trunk Units and worktrees for a .univer file, or inspect one worktree scope. Call this before choosing unitId or continuing prior work.',
+      'List trunk Units and worktrees, or inspect one worktree scope. Call before choosing unitId or continuing prior work.',
     timeoutMs,
     parameters: {
       file: {
         type: 'string',
         required: true,
-        description: 'Workspace-relative or absolute .univer path.'
+        description: '.univer file path.'
       },
       worktreeId: {
         type: 'string',
-        description: 'Optional worktree whose Units should be returned.'
+        description: 'Worktree whose Units to return.'
       },
-      unitId: { type: 'string', description: 'Optional Unit filter.' }
+      unitId: { type: 'string', description: 'Narrow to one Unit.' }
     },
     output: operationOutput,
     async execute(args, exec) {

@@ -1,6 +1,6 @@
 ---
 name: univer
-description: Create, inspect, edit, import, export, and hand off multi-Unit .univer files through DSH tools and isolated worktrees. Use proactively for any task involving .univer files, spreadsheets or .xlsx/.csv/.tsv data, presentations or .pptx slides, .docx documents, Base databases, Board canvases, cross-Unit content, or exact Univer Facade API authoring; load this before the matching Unit skill.
+description: Create, inspect, edit, import, export, and review multi-Unit .univer files through DSH tools. Load before the matching Sheet, Doc, Slide, Base, or Board skill.
 ---
 
 # Univer files
@@ -15,7 +15,6 @@ Use the structured `univer_*` tools whenever the task creates, reads, changes, c
 - New `.univer`: call `univer_new`, then `univer_worktree` with `action: "create"`.
 - Office source (`.xlsx`, `.csv`, `.tsv`, `.docx`, `.pptx`): create the target `.univer` and draft worktree, then call `univer_import`.
 - Before authoring content, load the matching Unit skill: `univer-sheet`, `univer-doc`, `univer-slide`, `univer-base`, or `univer-board`.
-- For an Embed or a Chart backed by another Unit's data, also load `univer-embed`. For formulas that read another Unit, also load `univer-cross-unit-formula`.
 
 ## Mental model
 
@@ -25,26 +24,8 @@ Use the structured `univer_*` tools whenever the task creates, reads, changes, c
 - Every content write requires the complete address: `file`, draft `worktreeId`, and `unitId`.
 - `univer_execute` persists only when Facade mutations occurred. A read-only execution produces no revision.
 - `ready` rejects writes until `reopen`. `merged` and `discarded` are terminal; never reuse them.
+- Every tool path parameter accepts a workspace-relative or absolute local path; relative paths start at the session cwd.
 - Tool success is not correctness evidence. Read the changed model back and verify task-specific assertions.
-
-## SVG resources
-
-When a Unit needs icons, logos, emoji, or illustrations, use the bundled resource library instead of inventing placeholders:
-
-1. Call `univer_resources` with `action: "registries"` when registry choice matters.
-2. Call `univer_resources` with `action: "find"` and one or more semantic `queries`; retain the exact returned handles.
-3. Call it with `action: "export"`, those `handles`, and an explicit workspace `output` directory.
-4. Reference the exported SVG files from Slide SVG, or read one handle with `action: "read"` when inline SVG text is required.
-
-Only `colorEditable: true` resources may follow an authored color. Fixed logos, color emoji, and illustrations keep their intrinsic colors. Reuse the exported file; do not copy partial path data from it.
-
-## Facade API lookup
-
-- No relevant class or API label is known: use `find` with API-name keywords or identifier fragments.
-- A class is known: use `show` on the class to inspect its APIs.
-- A type or exact `Class.member` API label is known: use `show` on that label for signatures, documentation, and examples.
-
-`find` is case-insensitive. Each query is searched independently and returns its own matches; queries are not combined as AND, and `find` does not interpret intent. Pass a useful returned label to `show` instead of searching that label again.
 
 ## Required workflow
 
@@ -52,50 +33,36 @@ Only `colorEditable: true` resources may follow an authored color. Fixed logos, 
 2. Create or select one draft worktree. Continue an existing worktree only after confirming its state.
 3. Create a Unit with `univer_unit`, or import one with `univer_import`.
 4. Load the matching Unit skill before writing Facade code.
-5. Resolve unfamiliar Facade usage with `univer_api` following the lookup rules above. Never guess an unfamiliar signature, parameter type, or enum.
+5. Resolve unfamiliar Facade usage with `univer_api`; never guess a signature, parameter type, or enum.
 6. Mutate through `univer_execute`, or through `univer_compile_svg` for generated Slide page content.
-7. Read the changed scope with `univer_inspect`; use a fresh read-only `univer_execute` when inspection omits a required model field.
+7. Read the changed scope with `univer_inspect`; use a fresh read-only `univer_execute` when inspection omits a required field.
 8. For every changed Slide page, call `univer_lint` and resolve or explicitly justify each finding.
-9. For visually relevant changes, call `univer_screenshot` with an explicit workspace output directory and the narrowest useful Unit-specific target. Inspect every returned image; screenshots complement rather than replace structural readback or Slide lint.
-10. Export with `univer_export`, or print a PDF with `univer_print_pdf`, only when requested and only from the verified scope.
+9. For visually relevant changes, call `univer_screenshot` with an explicit workspace output directory and the narrowest useful target, then inspect every returned image.
+10. Export with `univer_export` or print with `univer_print_pdf` only when requested and only from the verified scope.
 11. Mark the worktree `ready` and confirm it with `univer_status`.
 
-`univer_screenshot` returns model-visible PNG evidence and writes the same PNGs under its explicit `output` directory. It requires an image-capable current model route. The DSH client also renders live worktree content and the ready review panel from tool results; that preview remains the user-facing handoff surface because there is no model-facing show/open tool. Claim visual verification only for images actually inspected in the current result.
+`univer_screenshot` returns model-visible PNG evidence and writes the same PNGs under its explicit `output` directory. It requires an image-capable model route. Screenshots complement rather than replace structural readback and Slide lint. Claim visual verification only for images actually inspected in the current result.
 
-Merge or discard only when the user explicitly requests that outcome. Both operations change review state and are not routine completion steps.
+Merge or discard only when the user explicitly requests that outcome; both change review state and are not routine completion steps.
 
-## Rework after feedback
+## References
 
-Continue in the same worktree only for changes to the same task and only after `univer_status` confirms that it is still `ready` or `draft`.
+Read only the reference the task needs, from this skill's `references/` directory, using the available file-reading tool.
 
-1. If it is `ready`, call `univer_worktree` with `action: "reopen"`.
-2. If it is already `draft`, continue directly.
-3. Make the remaining changes and repeat the complete readback and Unit-specific verification.
-4. Mark it `ready` again and confirm the final status.
+| Task | Read when needed |
+| --- | --- |
+| Embed one Unit inside another, or bind a Chart to another Unit's range | [Embed](references/embed.md) |
+| Sheet or Base data feeding a formula in another Unit | [Cross-Unit formulas](references/cross-unit-formula.md) |
 
-Never reopen or reuse a merged or discarded worktree; create a new worktree instead.
+## Facade API lookup and execution
 
-## Tool map
+- No relevant label is known: `find` with API-name keywords or identifier fragments.
+- A class is known: use `show` on the class to inspect its APIs.
+- A type or exact `Class.member` label is known: `show` on that label for signatures, documentation, and examples.
 
-| Stage | Tool | Use |
-| --- | --- | --- |
-| Start | `univer_new` | Create an empty `.univer`; never overwrites and never creates an implicit Unit. |
-| Start | `univer_status` | List trunk Units and worktrees, or inspect one explicit scope. |
-| Start | `univer_worktree` | `create`, `ready`, `reopen`, `merge`, or `discard`. |
-| Start | `univer_unit` | Create or remove a Sheet, Doc, Slide, Base, or Board in a draft worktree. |
-| Start | `univer_import` | Import local xlsx, csv, tsv, docx, or pptx as a new Unit. |
-| Write | `univer_execute` | Run version-matched Facade JavaScript against one Unit in a draft worktree. |
-| Write | `univer_compile_svg` | Compile a local SVG into one explicit Slide page with browser text metrics. |
-| Verify | `univer_inspect` | Read structured Unit content from trunk or one worktree. |
-| Verify | `univer_lint` | Check Slide text off-page, container escape, and text overlap. |
-| Verify | `univer_screenshot` | Render Sheet, Doc, Slide, Base, or Board PNG evidence and return it to an image-capable model. |
-| Reference | `univer_api` | Find an unknown name, or show a known class, API, or type. |
-| Reference | `univer_resources` | List/find/read/export bundled SVG resources or clear their download cache. |
-| Deliver | `univer_export` / `univer_print_pdf` | Export Office files or print Sheet, Doc, Slide, or Board to PDF. |
+`find` is case-insensitive. Each query is searched independently and returns its own matches; queries are not combined as AND, and `find` does not interpret intent.
 
-## Facade execution
-
-`univer_execute` injects `univerAPI`, `api` (the same object), and one Unit-specific handle:
+`univer_execute` injects `univerAPI`, `api` (the same object), and one Unit-specific handle. Do not redeclare them:
 
 - Sheet: `workbook`
 - Doc: `doc`
@@ -103,9 +70,9 @@ Never reopen or reuse a merged or discarded worktree; create a new worktree inst
 - Base: `base`
 - Board: `board`
 
-Do not redeclare injected variables. Use `code` only for a small snippet. For multi-line or reusable Facade logic, write a workspace JavaScript body file and pass it as `codeFile`; provide exactly one of `code` or `codeFile`.
+Use `code` only for a small snippet; for multi-line or reusable logic, write a workspace JavaScript body file and pass it as `codeFile`. Provide exactly one of the two.
 
-Execution is Node ESM: `require` is unavailable, while dynamic `import()` and `Buffer` are available. For an explicit local workspace image, generate its data URI inside the execution instead of putting Base64 in the conversation:
+Execution is Node ESM: `require` is unavailable, while dynamic `import()` and `Buffer` are available. For a local workspace image, generate its data URI inside the execution instead of putting Base64 in the conversation:
 
 ```js
 const { readFile } = await import("node:fs/promises");
@@ -113,23 +80,27 @@ const bytes = await readFile("/absolute/session/workspace/image.png");
 const imageDataUri = `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;
 ```
 
-Read only task assets inside the session workspace. Do not print or return the data URI. Resolve exact Facade methods with `univer_api`, check boolean/null returns, and retain stable IDs needed by later operations.
+Read only task assets inside the session workspace and never return the data URI. Check boolean/null returns and retain stable IDs needed by later operations.
+
+## SVG resources
+
+When a Unit needs icons, logos, emoji, or illustrations, use the bundled library instead of inventing placeholders:
+
+1. Call `univer_resources` with `action: "registries"` when registry choice matters.
+2. Call it with `action: "find"` and one or more semantic `queries`; retain the exact returned handles.
+3. Call it with `action: "export"`, those `handles`, and an explicit workspace `output` directory.
+4. Reference the exported SVG files from Slide SVG, or read one handle with `action: "read"` when inline SVG text is required.
+
+Only `colorEditable: true` resources may follow an authored color. Fixed logos, color emoji, and illustrations keep their intrinsic colors. Reuse the exported file; do not copy partial path data from it.
 
 ## Import and export
 
-- Import a local source directly from its original path, including outside the workspace when the DSH session policy is available. Relative paths start at the session cwd. Import writes the destination draft. Export, PDF, screenshot and resource export require writable destinations. In read-only mode, use status, inspect or lint. Opening a legacy `.univer` through these tools can upgrade the original file in place. Hosts without sandbox policy restrict all local paths to the workspace.
-- Export Sheet or Base to `.xlsx`, `.csv`, or `.tsv`; Doc to `.docx`; Slide to `.pptx`. For CSV/TSV, omit the selector if the Unit contains a single worksheet or Base table. When it contains several, inspect the Unit and pass the intended `worksheetId` (Sheet) or `tableId` (Base). Use one output file per selected table.
-- Board export is unsupported.
-- Export uses an explicit Unit and an explicit trunk or worktree scope. Recalculate formulas and finish readback before exporting.
+- Import a local source directly from its original path, including outside the workspace when the DSH session policy allows it; relative paths start at the session cwd. Import writes the destination draft, while export, PDF, screenshot, and resource export require writable destinations. In read-only mode use status, inspect, or lint. Opening a legacy `.univer` can upgrade the original file in place. Hosts without sandbox policy restrict all local paths to the workspace.
+- Export Sheet or Base to `.xlsx`, `.csv`, or `.tsv`; Doc to `.docx`; Slide to `.pptx`. For CSV/TSV, omit the selector when the Unit has a single worksheet or table; otherwise inspect it and pass the intended `worksheetId` or `tableId`, one output file per table.
+- Board export is unsupported. Export uses an explicit Unit and an explicit trunk or worktree scope; recalculate formulas and finish readback first.
 
-## Unsupported CLI-only capabilities
+## Rework and failure recovery
 
-Do not invent equivalents for CLI maintenance, daemon/configuration, `compile-typst`, optimization, or shell command help. Use the bundled DSH tools for resources and screenshots; if the task requires another missing capability, report that exact gap.
+Continue in the same worktree only for changes to the same task, and only after `univer_status` confirms it is still `ready` or `draft`: `reopen` a `ready` worktree, then repeat the changes, readback, and Unit-specific verification before marking it `ready` again. Never reopen or reuse a merged or discarded worktree; create a new one instead.
 
-## Failure recovery
-
-Tool failures use `Error [CODE]: message`. Route recovery by the code, not free text.
-
-- For `GATEWAY_UNAVAILABLE` or `GATEWAY_REQUEST_TIMEOUT`, retry one `univer_status` read. After a write timeout, inspect status and content before continuing.
-- For `FILE_PERMISSION_DENIED` or `SESSION_SCOPE_DENIED`, check the session mode and choose a permitted input or output path; do not retry the same path.
-- For worktree or Unit state errors, refresh with `univer_status`; reopen `ready` worktrees and replace terminal ones.
+Tool failures use `Error [CODE]: message`. Route recovery by the code, not free text. For `GATEWAY_UNAVAILABLE` or `GATEWAY_REQUEST_TIMEOUT`, retry one `univer_status` read and inspect content after a write timeout. For `FILE_PERMISSION_DENIED` or `SESSION_SCOPE_DENIED`, choose a permitted path instead of retrying the same one. For worktree or Unit state errors, refresh with `univer_status`.
